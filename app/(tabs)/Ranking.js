@@ -1,0 +1,102 @@
+import { useEffect, useState } from "react";
+import { ScrollView, Text, View } from "react-native";
+
+import { collection, onSnapshot } from "firebase/firestore";
+import { db } from "../../firebase";
+
+export default function Leaderboard() {
+
+  const [players, setPlayers] = useState([]);
+
+  useEffect(() => {
+
+    const unsub = onSnapshot(collection(db, "players"), (snap) => {
+
+      const data = snap.docs.map(d => ({
+        id: d.id,
+        ...d.data()
+      }));
+
+      // 🔥 ORDINA PER PUNTI (IMPORTANTE)
+      data.sort((a, b) => (b.points || 0) - (a.points || 0));
+
+      setPlayers(data);
+    });
+
+    return unsub;
+
+  }, []);
+
+  return (
+    <View style={styles.container}>
+
+      <Text style={styles.title}>CLASSIFICA</Text>
+
+      <ScrollView style={{ width: "100%" }}>
+
+        {players.map((p, i) => (
+          <View key={p.id} style={styles.card}>
+
+            <Text style={styles.rank}>#{i + 1}</Text>
+
+            <Text style={styles.name}>
+              {p.name}
+            </Text>
+
+            <Text style={styles.points}>
+              {p.points || 0}
+            </Text>
+
+          </View>
+        ))}
+
+      </ScrollView>
+
+    </View>
+  );
+}
+
+const styles = {
+
+  container: {
+    flex: 1,
+    backgroundColor: "#000",
+    paddingTop: 60,
+    padding: 15
+  },
+
+  title: {
+    color: "#fff",
+    fontSize: 26,
+    fontWeight: "bold",
+    textAlign: "center",
+    marginBottom: 20
+  },
+
+  card: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    backgroundColor: "#111",
+    padding: 15,
+    borderRadius: 12,
+    marginBottom: 10,
+    alignItems: "center"
+  },
+
+  rank: {
+    color: "#ff0033",
+    fontSize: 18,
+    fontWeight: "bold"
+  },
+
+  name: {
+    color: "#fff",
+    fontSize: 16
+  },
+
+  points: {
+    color: "#ff0033",
+    fontSize: 18,
+    fontWeight: "bold"
+  }
+};
