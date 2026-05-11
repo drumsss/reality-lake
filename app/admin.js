@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
+import {
+  ScrollView,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
+} from "react-native";
 
 import { router } from "expo-router";
 import { db } from "../firebase";
@@ -26,31 +32,43 @@ export default function Admin() {
   const challengeRef = doc(db, "challenge", "current");
 
   useEffect(() => {
+
     const check = async () => {
+
       const u = await getUser();
-      if (u !== "drums") router.replace("/(tabs)");
+
+      if (u !== "drums") {
+        router.replace("/(tabs)");
+      }
+
     };
+
     check();
+
   }, []);
 
   const playerRef = (name) =>
     doc(db, "players", name.toLowerCase());
 
-  // ➕ punti
+  // ➕ AGGIUNGI PUNTI
   const addPoints = async () => {
+
     if (!playerName || !points) return;
 
     const pts = parseInt(points);
 
     const ref = playerRef(playerName);
+
     const snap = await getDoc(ref);
 
     if (!snap.exists()) {
+
       await setDoc(ref, {
         name: playerName.toLowerCase(),
         team: "licatadrums",
         points: 0
       });
+
     }
 
     const data = (await getDoc(ref)).data();
@@ -67,13 +85,15 @@ export default function Admin() {
     setPoints("");
   };
 
-  // ➖ punti
+  // ➖ RIMUOVI PUNTI
   const removePoints = async () => {
+
     if (!playerName || !points) return;
 
     const pts = parseInt(points);
 
     const ref = playerRef(playerName);
+
     const snap = await getDoc(ref);
 
     if (!snap.exists()) return;
@@ -92,21 +112,27 @@ export default function Admin() {
     setPoints("");
   };
 
-  // 📅 sfide
+  // 📅 SFIDE
   const updateChallenge = async () => {
+
     if (!day || !challenge) return;
 
-    await setDoc(doc(db, "calendar", day.toLowerCase().trim()), {
-      title: challenge
-    });
+    await setDoc(
+      doc(db, "calendar", day.toLowerCase().trim()),
+      {
+        title: challenge
+      }
+    );
 
     setDay("");
     setChallenge("");
   };
 
-  // ▶ timer
+  // ⏱ TIMER
   const startTimer = async () => {
+
     const min = parseInt(minutes);
+
     if (!min) return;
 
     const end = Date.now() + min * 60 * 1000;
@@ -116,23 +142,29 @@ export default function Admin() {
       endTime: end,
       duration: min
     });
+
   };
 
   const stopTimer = async () => {
+
     await updateDoc(challengeRef, {
       active: false
     });
+
   };
 
   const resetTimer = async () => {
+
     await setDoc(challengeRef, {
       active: false,
       endTime: 0,
       duration: 0
     });
+
   };
 
   return (
+
     <View style={styles.container}>
 
       {/* FRECCIA */}
@@ -140,17 +172,25 @@ export default function Admin() {
         onPress={() => router.back()}
         style={styles.backBtn}
       >
-        <Text style={styles.backText}>←</Text>
+
+        <Text style={styles.backText}>
+          ←
+        </Text>
+
       </TouchableOpacity>
 
-      <Text style={styles.title}>CONTROL ROOM</Text>
+      <Text style={styles.title}>
+        CONTROL ROOM
+      </Text>
 
       <ScrollView>
 
         {/* PUNTI */}
         <View style={styles.card}>
 
-          <Text style={styles.section}>PUNTI PLAYER</Text>
+          <Text style={styles.section}>
+            PUNTI PLAYER
+          </Text>
 
           <TextInput
             value={playerName}
@@ -171,12 +211,28 @@ export default function Admin() {
 
           <View style={{ flexDirection: "row" }}>
 
-            <TouchableOpacity onPress={addPoints} style={styles.btn}>
-              <Text style={styles.btnText}>+ ADD</Text>
+            {/* + */}
+            <TouchableOpacity
+              onPress={addPoints}
+              style={styles.greenBtn}
+            >
+
+              <Text style={styles.darkBtnText}>
+                + ADD
+              </Text>
+
             </TouchableOpacity>
 
-            <TouchableOpacity onPress={removePoints} style={[styles.btn, { backgroundColor: "#333" }]}>
-              <Text style={styles.btnText}>- REMOVE</Text>
+            {/* - */}
+            <TouchableOpacity
+              onPress={removePoints}
+              style={styles.redBtn}
+            >
+
+              <Text style={styles.btnText}>
+                - REMOVE
+              </Text>
+
             </TouchableOpacity>
 
           </View>
@@ -186,7 +242,9 @@ export default function Admin() {
         {/* CALENDARIO */}
         <View style={styles.card}>
 
-          <Text style={styles.section}>SFIDE SETTIMANA</Text>
+          <Text style={styles.section}>
+            SFIDE SETTIMANA
+          </Text>
 
           <TextInput
             value={day}
@@ -204,8 +262,15 @@ export default function Admin() {
             style={styles.input}
           />
 
-          <TouchableOpacity onPress={updateChallenge} style={styles.btnFull}>
-            <Text style={styles.btnText}>SALVA SFIDA</Text>
+          <TouchableOpacity
+            onPress={updateChallenge}
+            style={styles.yellowBtn}
+          >
+
+            <Text style={styles.darkBtnText}>
+              SALVA SFIDA
+            </Text>
+
           </TouchableOpacity>
 
         </View>
@@ -213,7 +278,9 @@ export default function Admin() {
         {/* TIMER */}
         <View style={styles.card}>
 
-          <Text style={styles.section}>TIMER LIVE</Text>
+          <Text style={styles.section}>
+            TIMER LIVE
+          </Text>
 
           <TextInput
             value={minutes}
@@ -224,16 +291,40 @@ export default function Admin() {
             style={styles.input}
           />
 
-          <TouchableOpacity onPress={startTimer} style={styles.btnFull}>
-            <Text style={styles.btnText}>START</Text>
+          {/* START */}
+          <TouchableOpacity
+            onPress={startTimer}
+            style={styles.greenFullBtn}
+          >
+
+            <Text style={styles.darkBtnText}>
+              START
+            </Text>
+
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={stopTimer} style={[styles.btnFull, { backgroundColor: "#444" }]}>
-            <Text style={styles.btnText}>STOP</Text>
+          {/* STOP */}
+          <TouchableOpacity
+            onPress={stopTimer}
+            style={styles.redFullBtn}
+          >
+
+            <Text style={styles.btnText}>
+              STOP
+            </Text>
+
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={resetTimer} style={[styles.btnFull, { backgroundColor: "#222" }]}>
-            <Text style={styles.btnText}>RESET</Text>
+          {/* RESET */}
+          <TouchableOpacity
+            onPress={resetTimer}
+            style={styles.orangeFullBtn}
+          >
+
+            <Text style={styles.darkBtnText}>
+              RESET
+            </Text>
+
           </TouchableOpacity>
 
         </View>
@@ -264,7 +355,7 @@ const styles = {
   },
 
   title: {
-    color: "#ff0033",
+    color: "#ffd700",
     fontSize: 28,
     textAlign: "center",
     marginTop: 60,
@@ -293,16 +384,44 @@ const styles = {
     marginBottom: 10
   },
 
-  btn: {
+  greenBtn: {
     flex: 1,
-    backgroundColor: "#ff0033",
+    backgroundColor: "#00cc66",
     padding: 12,
     borderRadius: 10,
     marginRight: 5
   },
 
-  btnFull: {
+  redBtn: {
+    flex: 1,
     backgroundColor: "#ff0033",
+    padding: 12,
+    borderRadius: 10
+  },
+
+  yellowBtn: {
+    backgroundColor: "#ffd700",
+    padding: 12,
+    borderRadius: 10,
+    marginTop: 10
+  },
+
+  greenFullBtn: {
+    backgroundColor: "#00cc66",
+    padding: 12,
+    borderRadius: 10,
+    marginTop: 10
+  },
+
+  redFullBtn: {
+    backgroundColor: "#ff0033",
+    padding: 12,
+    borderRadius: 10,
+    marginTop: 10
+  },
+
+  orangeFullBtn: {
+    backgroundColor: "#ff8800",
     padding: 12,
     borderRadius: 10,
     marginTop: 10
@@ -312,5 +431,12 @@ const styles = {
     color: "#fff",
     textAlign: "center",
     fontWeight: "bold"
+  },
+
+  darkBtnText: {
+    color: "#000",
+    textAlign: "center",
+    fontWeight: "bold"
   }
+
 };

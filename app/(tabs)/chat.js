@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import { FlatList, Text, TextInput, TouchableOpacity, View } from "react-native";
+
+import {
+  FlatList,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
+} from "react-native";
 
 import {
   addDoc,
@@ -9,8 +16,8 @@ import {
   query,
   serverTimestamp
 } from "firebase/firestore";
-import { db } from "../../firebase";
 
+import { db } from "../../firebase";
 import { getUser } from "../session";
 
 export default function Chat() {
@@ -29,12 +36,14 @@ export default function Chat() {
     );
 
     const unsub = onSnapshot(q, (snap) => {
+
       setMessages(
         snap.docs.map(d => ({
           id: d.id,
           ...d.data()
         }))
       );
+
     });
 
     return unsub;
@@ -42,6 +51,7 @@ export default function Chat() {
   }, []);
 
   const send = async () => {
+
     if (!msg.trim()) return;
 
     await addDoc(collection(db, "messages"), {
@@ -51,37 +61,133 @@ export default function Chat() {
     });
 
     setMsg("");
+
+  };
+
+  // COLORI NOMI
+  const getNameColor = (name) => {
+
+    const blueTeam = [
+      "drums",
+      "chiara",
+      "taddei",
+      "licari"
+    ];
+
+    const purpleTeam = [
+      "ludo",
+      "mimmo",
+      "eli",
+      "draane"
+    ];
+
+    const n = name?.toLowerCase();
+
+    if (blueTeam.includes(n)) {
+      return "#00bfff";
+    }
+
+    if (purpleTeam.includes(n)) {
+      return "#b266ff";
+    }
+
+    return "#ffd700";
   };
 
   return (
+
     <View style={styles.container}>
 
-      <Text style={styles.title}>CHAT</Text>
+      {/* HEADER */}
+      <View style={styles.header}>
 
+        <Text style={styles.title}>
+          LIVE CHAT
+        </Text>
+
+      </View>
+
+      {/* CHAT */}
       <FlatList
         data={messages}
         keyExtractor={(i) => i.id}
-        style={{ flex: 1, width: "100%" }}
-        renderItem={({ item }) => (
-          <View style={styles.msgBox}>
-            <Text style={styles.user}>{item.user}</Text>
-            <Text style={styles.text}>{item.text}</Text>
-          </View>
-        )}
+        contentContainerStyle={{
+          paddingBottom: 20,
+          paddingTop: 10
+        }}
+        style={{
+          width: "100%"
+        }}
+        renderItem={({ item }) => {
+
+          const isMine = item.user === user;
+
+          return (
+
+            <View
+              style={[
+                styles.messageRow,
+                {
+                  justifyContent: isMine
+                    ? "flex-end"
+                    : "flex-start"
+                }
+              ]}
+            >
+
+              <View
+                style={[
+                  styles.msgBox,
+                  isMine
+                    ? styles.myMessage
+                    : styles.otherMessage
+                ]}
+              >
+
+                <Text
+                  style={[
+                    styles.user,
+                    {
+                      color: getNameColor(item.user)
+                    }
+                  ]}
+                >
+                  {item.user}
+                </Text>
+
+                <Text style={styles.text}>
+                  {item.text}
+                </Text>
+
+              </View>
+
+            </View>
+
+          );
+
+        }}
       />
 
-      <View style={styles.inputBox}>
+      {/* INPUT */}
+      <View style={styles.inputWrapper}>
 
         <TextInput
           value={msg}
           onChangeText={setMsg}
-          placeholder="scrivi..."
+          placeholder="Scrivi un messaggio..."
           placeholderTextColor="#666"
           style={styles.input}
         />
 
-        <TouchableOpacity onPress={send} style={styles.btn}>
-          <Text style={{ color: "#fff" }}>➤</Text>
+        <TouchableOpacity
+          onPress={send}
+          style={styles.sendBtn}
+        >
+
+          <Text style={styles.sendIcon}>
+            ➤
+          </Text>
+
         </TouchableOpacity>
 
       </View>
@@ -95,51 +201,98 @@ const styles = {
   container: {
     flex: 1,
     backgroundColor: "#000",
-    paddingTop: 60,
-    padding: 10
+    paddingTop: 55
+  },
+
+  header: {
+    paddingHorizontal: 18,
+    paddingBottom: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: "#111"
   },
 
   title: {
-    color: "#fff",
-    fontSize: 24,
+    color: "#ffd700",
+    fontSize: 28,
+    fontWeight: "bold",
     textAlign: "center",
-    marginBottom: 10,
-    fontWeight: "bold"
+    letterSpacing: 1
+  },
+
+  messageRow: {
+    width: "100%",
+    marginBottom: 12,
+    paddingHorizontal: 14
   },
 
   msgBox: {
+    maxWidth: "78%",
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 18
+  },
+
+  myMessage: {
+    backgroundColor: "#1c1c1c",
+    borderBottomRightRadius: 5
+  },
+
+  otherMessage: {
     backgroundColor: "#111",
-    padding: 10,
-    borderRadius: 10,
-    marginBottom: 8
+    borderBottomLeftRadius: 5
   },
 
   user: {
-    color: "#ff0033",
-    fontWeight: "bold"
+    fontSize: 13,
+    fontWeight: "bold",
+    marginBottom: 5,
+    textTransform: "uppercase",
+    letterSpacing: 1
   },
 
   text: {
-    color: "#fff"
+    color: "#fff",
+    fontSize: 16,
+    lineHeight: 22
   },
 
-  inputBox: {
+  inputWrapper: {
     flexDirection: "row",
-    marginTop: 10
+    alignItems: "center",
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    borderTopWidth: 1,
+    borderTopColor: "#111",
+    backgroundColor: "#000"
   },
 
   input: {
     flex: 1,
     backgroundColor: "#111",
     color: "#fff",
-    padding: 10,
-    borderRadius: 10
+    paddingVertical: 14,
+    paddingHorizontal: 18,
+    borderRadius: 30,
+    fontSize: 16,
+    borderWidth: 1,
+    borderColor: "#1f1f1f"
   },
 
-  btn: {
-    backgroundColor: "#ff0033",
-    padding: 12,
-    marginLeft: 10,
-    borderRadius: 10
+  sendBtn: {
+    width: 55,
+    height: 55,
+    borderRadius: 100,
+    backgroundColor: "#ffd700",
+    justifyContent: "center",
+    alignItems: "center",
+    marginLeft: 10
+  },
+
+  sendIcon: {
+    color: "#000",
+    fontSize: 22,
+    fontWeight: "bold",
+    marginLeft: 2
   }
+
 };

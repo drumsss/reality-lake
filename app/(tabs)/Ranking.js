@@ -10,36 +10,69 @@ export default function Leaderboard() {
 
   useEffect(() => {
 
-    const unsub = onSnapshot(collection(db, "players"), (snap) => {
+    const unsub = onSnapshot(
+      collection(db, "players"),
+      (snap) => {
 
-      const data = snap.docs.map(d => ({
-        id: d.id,
-        ...d.data()
-      }));
+        const data = snap.docs.map(d => ({
+          id: d.id,
+          ...d.data()
+        }));
 
-      // 🔥 ORDINA PER PUNTI (IMPORTANTE)
-      data.sort((a, b) => (b.points || 0) - (a.points || 0));
+        // ORDINA PER PUNTI
+        data.sort((a, b) => (b.points || 0) - (a.points || 0));
 
-      setPlayers(data);
-    });
+        setPlayers(data);
+      }
+    );
 
     return unsub;
 
   }, []);
 
+  // COLORI NOMI
+  const getNameColor = (name) => {
+
+    const blueTeam = ["DRUMS", "CHIARA", "TADDEI", "LICARI"];
+    const purpleTeam = ["LUDO", "MIMMO", "ELI", "DRAANE"];
+
+    const upper = name?.toUpperCase();
+
+    if (blueTeam.includes(upper)) {
+      return "#00bfff";
+    }
+
+    if (purpleTeam.includes(upper)) {
+      return "#a020f0";
+    }
+
+    return "#fff";
+  };
+
   return (
+
     <View style={styles.container}>
 
-      <Text style={styles.title}>CLASSIFICA</Text>
+      <Text style={styles.title}>
+        CLASSIFICA
+      </Text>
 
       <ScrollView style={{ width: "100%" }}>
 
         {players.map((p, i) => (
+
           <View key={p.id} style={styles.card}>
 
-            <Text style={styles.rank}>#{i + 1}</Text>
+            <Text style={styles.rank}>
+              #{i + 1}
+            </Text>
 
-            <Text style={styles.name}>
+            <Text
+              style={[
+                styles.name,
+                { color: getNameColor(p.name) }
+              ]}
+            >
               {p.name}
             </Text>
 
@@ -48,6 +81,7 @@ export default function Leaderboard() {
             </Text>
 
           </View>
+
         ))}
 
       </ScrollView>
@@ -90,8 +124,8 @@ const styles = {
   },
 
   name: {
-    color: "#fff",
-    fontSize: 16
+    fontSize: 16,
+    fontWeight: "bold"
   },
 
   points: {
@@ -99,4 +133,5 @@ const styles = {
     fontSize: 18,
     fontWeight: "bold"
   }
+
 };
